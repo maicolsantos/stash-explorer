@@ -1,0 +1,99 @@
+{
+  "name": "stash-explorer",
+  "displayName": "Stash Explorer",
+  "description": "Visualize and manage git stashes from the SCM sidebar",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["SCM Providers"],
+  "activationEvents": ["workspaceContains:.git"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "stashSidebar",
+          "title": "Stash Explorer",
+          "icon": "images/stash-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "stashSidebar": [
+        {
+          "id": "stashExplorer",
+          "name": "Stashes"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "stash.refresh",
+        "title": "Refresh Stashes",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "stash.showDiff",
+        "title": "Show Diff",
+        "icon": "$(diff)"
+      },
+      {
+        "command": "stash.apply",
+        "title": "Apply Stash",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "stash.pop",
+        "title": "Pop Stash",
+        "icon": "$(arrow-down)"
+      },
+      {
+        "command": "stash.drop",
+        "title": "Drop Stash",
+        "icon": "$(trash)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "stash.refresh",
+          "when": "view == stashExplorer",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "stash.showDiff",
+          "when": "view == stashExplorer && viewItem == stashEntry",
+          "group": "inline@1"
+        },
+        {
+          "command": "stash.apply",
+          "when": "view == stashExplorer && viewItem == stashEntry",
+          "group": "inline@2"
+        },
+        {
+          "command": "stash.pop",
+          "when": "view == stashExplorer && viewItem == stashEntry",
+          "group": "stash@1"
+        },
+        {
+          "command": "stash.drop",
+          "when": "view == stashExplorer && viewItem == stashEntry",
+          "group": "stash@2"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "npx vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0"
+  }
+}
