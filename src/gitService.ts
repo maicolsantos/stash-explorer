@@ -36,8 +36,7 @@ export class GitService {
           branch: match?.[1] ?? "unknown",
           message: match?.[2] ?? subject?.trim() ?? "",
         };
-      })
-      .reverse();
+      });
   }
 
   listStashFiles(ref: string): Array<{ filepath: string; status: string }> {

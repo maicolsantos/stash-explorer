@@ -63,17 +63,17 @@
         {
           "command": "stash.apply",
           "when": "view == stashExplorer && viewItem == stashEntry",
-          "group": "inline@2"
+          "group": "inline@1"
         },
         {
           "command": "stash.pop",
           "when": "view == stashExplorer && viewItem == stashEntry",
-          "group": "stash@1"
+          "group": "inline@2"
         },
         {
           "command": "stash.drop",
           "when": "view == stashExplorer && viewItem == stashEntry",
-          "group": "stash@2"
+          "group": "inline@3"
         }
       ]
     }
