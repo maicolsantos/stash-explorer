@@ -1,4 +1,5 @@
-import { execSync } from "child_process";
+import { spawnSync } from "child_process";
+import * as vscode from "vscode";
 
 export interface StashEntry {
   index: number;
@@ -7,11 +8,18 @@ export interface StashEntry {
   message: string;
 }
 
+const SEP = "|||";
+
 export class GitService {
-  constructor(private readonly repoPath: string) {}
+  private get repoPath(): string {
+    return vscode.workspace.workspaceFolders?.[0]?.uri.fsPath ?? "";
+  }
 
   listStashes(): StashEntry[] {
-    const output = this.exec("git stash list --format=%gd|||%gs");
+    if (!this.repoPath) {
+      return [];
+    }
+    const output = this.exec(["stash", "list", `--format=%gd${SEP}%gs`]);
     if (!output) {
       return [];
     }
@@ -20,8 +28,7 @@ export class GitService {
       .split("\n")
       .filter(Boolean)
       .map((line, index) => {
-        const [ref, subject] = line.split("|||");
-        // subject format: "WIP on <branch>: <msg>" or "On <branch>: <msg>"
+        const [ref, subject] = line.split(SEP);
         const match = subject?.match(/^(?:WIP on|On) ([^:]+): (.+)$/);
         return {
           index,
@@ -29,35 +36,56 @@ export class GitService {
           branch: match?.[1] ?? "unknown",
           message: match?.[2] ?? subject?.trim() ?? "",
         };
+      })
+      .reverse();
+  }
+
+  listStashFiles(ref: string): Array<{ filepath: string; status: string }> {
+    const output = this.exec(["stash", "show", "--name-status", ref]);
+    return output
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => {
+        const tab = line.indexOf("\t");
+        return {
+          status: line.slice(0, tab).trim(),
+          filepath: line.slice(tab + 1).trim(),
+        };
       });
   }
 
-  showDiff(ref: string): string {
-    return this.exec(`git stash show -p "${ref}"`);
+  getFileContent(treeish: string, filepath: string): string {
+    try {
+      return this.exec(["show", `${treeish}:${filepath}`]);
+    } catch {
+      return "";
+    }
   }
 
   apply(ref: string): void {
-    this.exec(`git stash apply "${ref}"`);
+    this.exec(["stash", "apply", ref]);
   }
 
   pop(ref: string): void {
-    this.exec(`git stash pop "${ref}"`);
+    this.exec(["stash", "pop", ref]);
   }
 
   drop(ref: string): void {
-    this.exec(`git stash drop "${ref}"`);
+    this.exec(["stash", "drop", ref]);
   }
 
-  private exec(command: string): string {
-    try {
-      return execSync(command, {
-        cwd: this.repoPath,
-        timeout: 5000,
-        encoding: "utf8",
-      }).trim();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      throw new Error(`git command failed: ${msg}`);
+  private exec(args: string[]): string {
+    const result = spawnSync("git", args, {
+      cwd: this.repoPath,
+      timeout: 5000,
+      encoding: "utf8",
+    });
+    if (result.error) {
+      throw new Error(`git command failed: ${result.error.message}`);
     }
+    if (result.status !== 0) {
+      throw new Error(`git command failed: ${result.stderr}`);
+    }
+    return result.stdout.trim();
   }
 }

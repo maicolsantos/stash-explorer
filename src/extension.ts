@@ -1,37 +1,36 @@
+import * as path from "path";
 import * as vscode from "vscode";
+import { FileContentProvider, FILE_SCHEME } from "./fileContentProvider";
 import { GitService } from "./gitService";
-import { StashItem, StashProvider } from "./stashProvider";
-import { DiffProvider, DIFF_SCHEME } from "./diffProvider";
+import { StashFileItem, StashItem, StashProvider } from "./stashProvider";
 
 export function activate(context: vscode.ExtensionContext): void {
-  const repoPath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-  if (!repoPath) {
-    return;
-  }
-
-  const git = new GitService(repoPath);
+  const git = new GitService();
   const provider = new StashProvider(git);
-  const diffProvider = new DiffProvider(git);
+  const fileContentProvider = new FileContentProvider(git);
 
   context.subscriptions.push(
     vscode.window.registerTreeDataProvider("stashExplorer", provider),
-    vscode.workspace.registerTextDocumentContentProvider(DIFF_SCHEME, diffProvider),
+    vscode.workspace.registerTextDocumentContentProvider(FILE_SCHEME, fileContentProvider),
 
     vscode.commands.registerCommand("stash.refresh", () => {
       provider.refresh();
     }),
 
-    vscode.commands.registerCommand("stash.showDiff", async (item: StashItem) => {
-      const uri = vscode.Uri.from({
-        scheme: DIFF_SCHEME,
-        path: `/${encodeURIComponent(item.entry.ref)}`,
-        query: String(Date.now()), // bust cache so re-open fetches fresh diff
+    vscode.commands.registerCommand("stash.showFileDiff", async (item: StashFileItem) => {
+      const { ref, filepath } = item;
+      const beforeUri = vscode.Uri.from({
+        scheme: FILE_SCHEME,
+        authority: encodeURIComponent(`${ref}^`),
+        path: `/${filepath}`,
       });
-      const doc = await vscode.workspace.openTextDocument(uri);
-      await vscode.window.showTextDocument(doc, {
-        viewColumn: vscode.ViewColumn.Beside,
-        preview: true,
+      const afterUri = vscode.Uri.from({
+        scheme: FILE_SCHEME,
+        authority: encodeURIComponent(ref),
+        path: `/${filepath}`,
       });
+      const title = `${path.posix.basename(filepath)} (${ref})`;
+      await vscode.commands.executeCommand("vscode.diff", beforeUri, afterUri, title);
     }),
 
     vscode.commands.registerCommand("stash.apply", async (item: StashItem) => {

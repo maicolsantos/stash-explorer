@@ -2,25 +2,17 @@
   "name": "stash-explorer",
   "displayName": "Stash Explorer",
   "description": "Visualize and manage git stashes from the SCM sidebar",
+  "publisher": "maicol",
   "version": "0.1.0",
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": ["SCM Providers"],
-  "activationEvents": ["workspaceContains:.git"],
+  "activationEvents": ["*"],
   "main": "./out/extension.js",
   "contributes": {
-    "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "stashSidebar",
-          "title": "Stash Explorer",
-          "icon": "images/stash-icon.svg"
-        }
-      ]
-    },
     "views": {
-      "stashSidebar": [
+      "scm": [
         {
           "id": "stashExplorer",
           "name": "Stashes"
@@ -34,7 +26,7 @@
         "icon": "$(refresh)"
       },
       {
-        "command": "stash.showDiff",
+        "command": "stash.showFileDiff",
         "title": "Show Diff",
         "icon": "$(diff)"
       },
@@ -64,8 +56,8 @@
       ],
       "view/item/context": [
         {
-          "command": "stash.showDiff",
-          "when": "view == stashExplorer && viewItem == stashEntry",
+          "command": "stash.showFileDiff",
+          "when": "view == stashExplorer && viewItem == stashFileEntry",
           "group": "inline@1"
         },
         {
