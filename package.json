@@ -91,7 +91,7 @@
   "scripts": {
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "package": "npx vsce package"
+    "package": "npx vsce package --no-dependencies"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
