@@ -3,7 +3,7 @@
   "displayName": "Stash Explorer",
   "description": "Visualize and manage git stashes from the SCM sidebar",
   "publisher": "MaicolSantos",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "engines": {
     "vscode": "^1.85.0"
   },

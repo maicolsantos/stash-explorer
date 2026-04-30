@@ -13,11 +13,6 @@ View and manage your git stashes directly from the VS Code SCM sidebar — no te
 
 The **Stashes** section appears in the **Source Control** panel (`Ctrl+Shift+G` / `Cmd+Shift+G`).
 
-## Requirements
-
-- Git installed and available in `PATH`
-- A workspace with a git repository
-
 ## License
 
 MIT
