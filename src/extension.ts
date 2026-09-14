@@ -63,11 +63,11 @@ export function activate(context: vscode.ExtensionContext): void {
 
     vscode.commands.registerCommand("stash.drop", async (item: StashItem) => {
       const confirm = await vscode.window.showWarningMessage(
-        `Apagar permanentemente ${item.entry.ref}? Esta acção não pode ser desfeita.`,
+        `Permanently delete ${item.entry.ref}? This action cannot be undone.`,
         { modal: true },
-        "Apagar"
+        "Delete"
       );
-      if (confirm !== "Apagar") {
+      if (confirm !== "Delete") {
         return;
       }
       try {
